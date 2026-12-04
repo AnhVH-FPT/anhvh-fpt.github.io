@@ -56,8 +56,7 @@ const CFG = {
       Dataset: { datasets: 1, wide: 1, hint: 'Phải có tên, link có thể bỏ trống. Trên web, tên dataset hiện thành link tới trang của dataset.' },
       'Research Description': { big: 1, wide: 1, template: DESC },
       'Research Expectation': { big: 1, wide: 1, template: EXPC },
-      Potential: { long: 2, wide: 1, hint: 'Khả năng công bố, ghi 2 dòng: "Journal: Q2" (hoặc một khoảng như Q1–Q2) và "Conference: CORE B" (A*, A, B hoặc C). Trên web hiện thành nhãn trên thẻ đề tài và nút mở danh sách tạp chí, hội nghị phù hợp.',
-        quick: ['Journal: Q1–Q2', 'Journal: Q2', 'Journal: Q2–Q3', 'Conference: CORE A', 'Conference: CORE B', 'Conference: CORE C'] },
+      Potential: { potential: 1, wide: 1, hint: 'Đánh dấu các hạng tạp chí và hạng hội nghị (CORE) mà đề tài có thể đăng được, chọn bao nhiêu ô cũng được. Trên web hiện thành câu "Potential to be published at …" trên thẻ đề tài, kèm nút mở danh sách tạp chí, hội nghị phù hợp.' },
     },
     site: r => 'research.html#' + r._code,
   },
@@ -283,10 +282,9 @@ function checkRow(sheet, r, all) {
       }
     }
     if (r.Potential) {
-      const p = r.Potential;
-      if (!/journal\s*:\s*Q[1-4](\s*[–-]\s*Q[1-4])?/i.test(p) && !/conference\s*:\s*(CORE\s*)?(A\*|[ABC])(?![\w*])/i.test(p))
-        add('warn', 'Potential', 'Web chưa đọc được nội dung này. Nên ghi "Journal: Q2" và "Conference: CORE B", mỗi ý một dòng.');
-    } else add('warn', 'Potential', 'Chưa đánh giá khả năng công bố, trên web đề tài sẽ không có nhãn Q/CORE.');
+      const p = parsePotential(r.Potential);
+      if (!p.j.length && !p.c.length) add('warn', 'Potential', 'Web chưa đọc được nội dung này. Hãy mở đề tài và chọn lại các ô Journal, Conference.');
+    } else add('warn', 'Potential', 'Chưa chọn khả năng công bố, trên web đề tài sẽ không có dòng "Potential to be published at …".');
     if (r.Dataset) {
       const ds = parseDatasets(r.Dataset);
       if (ds.some(d => !d.name)) add('err', 'Dataset', 'Có dataset chưa có tên.');
@@ -332,6 +330,22 @@ function tplCheck(text, labels) {
   }
   return { fields, stray, missing: labels.filter(l => !(l in fields) || !fields[l].trim()) };
 }
+// Potential cell = "Journal: Q1, Q2" and "Conference: A, B, Not ranked", one line each. Same reading as research.js
+// (older forms such as "Q1–Q2" and "CORE A" are read too and rewritten in the new form when saved from the form).
+const J_RANKS = ['Q1', 'Q2', 'Q3', 'Q4'], C_RANKS = ['A*', 'A', 'B', 'C', 'Not ranked'];
+function parsePotential(text) {
+  const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  const line = k => (lines.find(l => new RegExp('^\\s*' + k + '\\s*:', 'i').test(l)) || '').replace(/^[^:]*:/, '');
+  const jl = line('journal').toUpperCase(), cl = line('conference').replace(/core/ig, '');
+  const range = jl.match(/Q([1-4])\s*[–-]\s*Q([1-4])/);
+  const j = J_RANKS.filter((q, i) => jl.includes(q) || (range && i + 1 >= +range[1] && i + 1 <= +range[2]));
+  const c = C_RANKS.filter(r => r === 'Not ranked' ? /not\s*ranked|unranked/i.test(cl)
+    : new RegExp('(^|[\\s,/;])' + r.replace('*', '\\*') + (r === 'A' ? '(?!\\*)' : '') + '(?=$|[\\s,/;])', 'i').test(cl.replace(/not\s*ranked|unranked/ig, '')));
+  return { j, c };
+}
+const joinPotential = p => [p.j.length ? 'Journal: ' + p.j.join(', ') : '', p.c.length ? 'Conference: ' + p.c.join(', ') : ''].filter(Boolean).join('\n');
+const potShort = v => { const p = parsePotential(v); return [p.j.join(', '), p.c.length ? 'CORE ' + p.c.join(', ') : ''].filter(Boolean).join(' · '); };
+
 // Dataset cell = "• Name" line, then (optional) its URL line, repeated. Same reading as research.js.
 function parseDatasets(text) {
   const out = [];
@@ -495,7 +509,7 @@ const GUIDE_HTML = `
   <li><b>Research Description</b> phải có đủ 6 mục, mỗi mục bắt đầu ở đầu dòng bằng đúng tên mục và dấu hai chấm: Context, Problem formulation, Gap, Proposed approach, Implementation steps, Key knowledge to learn. <b>Research Expectation</b> cũng vậy: Deliverables, Expected results, Baselines, Metrics, Experimental protocol, Minimum success criteria. Dấu ✓/✗ bên dưới ô cho biết mục nào còn thiếu; nút “Thêm các mục còn thiếu” sẽ điền sẵn tên mục.</li>
   <li><b>Context</b> là đoạn tóm tắt hiện trên thẻ đề tài, cần ít nhất 3 câu: bối cảnh, khó khăn hiện tại và việc sinh viên sẽ làm. Góc phải của ô có hiện số từ và số câu.</li>
   <li>Để đánh số các bước hoặc kết quả: xuống dòng sau dấu hai chấm, mỗi ý một dòng, bắt đầu bằng (1), (2), (3)…</li>
-  <li><b>Potential</b> là khả năng công bố của đề tài, ghi 2 dòng: <code>Journal: Q2</code> (hoặc khoảng <code>Q1–Q2</code>) và <code>Conference: CORE B</code>. Đây là mục tiêu thực tế nếu sinh viên đạt “Minimum success criteria”. Trên web, thẻ đề tài có nhãn như “Q1–Q2 · CORE A”; khi mở thẻ sẽ có nút xem ngay các tạp chí, hội nghị cùng hướng và cùng hạng.</li>
+  <li><b>Potential</b> là khả năng công bố của đề tài: tick các hạng tạp chí (Q1–Q4) và hạng hội nghị CORE (A* đến Not ranked) phù hợp, chọn nhiều ô cũng được, có thể chọn cả tạp chí lẫn hội nghị. Đây là mục tiêu thực tế nếu sinh viên đạt “Minimum success criteria”. Trên web, thẻ đề tài hiện câu như “Potential to be published at Q1 or Q2 journals and CORE A conferences”; khi mở thẻ có nút xem ngay các tạp chí, hội nghị cùng hướng và cùng hạng.</li>
 </ul></details>
 
 <details><summary>10. Conferences (hội nghị)</summary>
@@ -675,6 +689,7 @@ function cellHtml(sheet, h, v) {
   }
   if (Array.isArray(opts) || h === 'Directions' || h === 'Rank') return v.split(',').map(s => `<span class="tag">${esc(s.trim())}</span>`).join('');
   if (h === 'Dataset') return `<span class="clip">${esc(parseDatasets(v).map(d => d.name).join(', '))}</span>`;
+  if (h === 'Potential') return `<span class="clip">${esc(potShort(v))}</span>`;
   if (/^https?:/.test(v)) return `<a href="${esc(v)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(host(v) || v)}</a>`;
   return `<span class="clip">${esc(v).replace(/\n/g, '<br>')}</span>`;
 }
@@ -849,6 +864,12 @@ function fieldHtml(sheet, h, val, isNew) {
     const list = parseDatasets(val); if (!list.length) list.push({ name: '', url: '' });
     input = `<input type="hidden" id="${id}" data-h="${esc(h)}" value="${esc(val)}"><div class="dsrows" data-ds="${id}">${list.map(dsRow).join('')}</div>
       <div><button type="button" class="btn sm" data-dsadd="${id}">＋ Thêm dataset</button></div>`;
+  } else if (f.potential) {
+    const p = parsePotential(val);
+    const group = (g, label, list, on) => `<div class="potgrp"><span class="potlab">${label}</span>${list.map(x =>
+      `<label class="chk"><input type="checkbox" data-g="${g}" value="${esc(x)}" ${on.includes(x) ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>`;
+    input = `<input type="hidden" id="${id}" data-h="${esc(h)}" value="${esc(val)}"><div class="potsel" data-pot="${id}">
+      ${group('j', 'Journal', J_RANKS, p.j)}${group('c', 'Conference (CORE)', C_RANKS, p.c)}</div>`;
   } else if (f.multi) {
     const set = new Set(String(val || '').split(',').map(s => s.trim()).filter(Boolean));
     input = `<input type="hidden" id="${id}" data-h="${esc(h)}" value="${esc(val)}"><div class="chips" data-multi="${id}">
@@ -1049,6 +1070,11 @@ function wireForm(sheet) {
     if (b.dataset.v === 'All') box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && !b.classList.contains('on')));
     else { b.classList.toggle('on'); box.querySelector('[data-v="All"]').classList.remove('on'); }
     inp.value = [...box.querySelectorAll('button.on')].map(x => x.dataset.v).join(', ');
+    changed();
+  });
+  body.querySelectorAll('[data-pot]').forEach(box => box.onchange = () => {
+    const pick = g => [...box.querySelectorAll(`input[data-g="${g}"]:checked`)].map(x => x.value);
+    $('#' + box.dataset.pot).value = joinPotential({ j: pick('j'), c: pick('c') });
     changed();
   });
   body.querySelectorAll('[data-ds]').forEach(box => {

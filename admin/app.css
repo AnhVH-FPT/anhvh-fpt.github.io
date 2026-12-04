@@ -246,3 +246,9 @@ table.grid{width:100%;border-collapse:collapse}
 /* Semester: season + year */
 .semrow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
 .semrow select,.semrow input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+/* Topics "Potential": checkboxes for journal quartiles and CORE ranks */
+.potsel{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.potgrp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.potlab{min-width:150px;font-weight:600;font-size:13px}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;user-select:none}
+.chk input{width:16px;height:16px;margin:0;accent-color:var(--brand);cursor:pointer}

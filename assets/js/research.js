@@ -129,19 +129,33 @@
     return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
-  // Potential column: "Journal: Q1–Q2" and "Conference: CORE A" (one per line). Either line may be missing.
+  // Potential column: "Journal: Q1, Q2" and "Conference: A, B, Not ranked" (one line each, either may be missing;
+  // the database manager writes it with checkboxes). Older forms such as "Q1–Q2" and "CORE A" are read too.
+  const J_RANKS = ['Q1', 'Q2', 'Q3', 'Q4'], C_RANKS = ['A*', 'A', 'B', 'C', 'Not ranked'];
   const potOf = s => {
-    const j = (txt(s).match(/journal\s*:\s*(Q[1-4](?:\s*[–-]\s*Q[1-4])?)/i) || [])[1] || '';
-    const c = (txt(s).match(/conference\s*:\s*(?:CORE\s*)?(A\*|[ABC](?![\w*]))/i) || [])[1] || '';
-    return { j: j.replace(/\s*[–-]\s*/, '–').toUpperCase(), c: c.toUpperCase() };
+    const line = k => (txt(s).split('\n').find(l => new RegExp('^\\s*' + k + '\\s*:', 'i').test(l)) || '').replace(/^[^:]*:/, '');
+    const jl = line('journal').toUpperCase(), cl = line('conference').replace(/core/ig, '');
+    const range = jl.match(/Q([1-4])\s*[–-]\s*Q([1-4])/);
+    const j = J_RANKS.filter((q, i) => jl.includes(q) || (range && i + 1 >= +range[1] && i + 1 <= +range[2]));
+    const c = C_RANKS.filter(r => r === 'Not ranked' ? /not\s*ranked|unranked/i.test(cl)
+      : new RegExp('(^|[\\s,/;])' + r.replace('*', '\\*') + (r === 'A' ? '(?!\\*)' : '') + '(?=$|[\\s,/;])', 'i').test(cl.replace(/not\s*ranked|unranked/ig, '')));
+    return { j, c };
   };
+  const orList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
+  // "Q1 or Q2 journals", "CORE A or B conferences", "CORE B or unranked conferences"
+  const potParts = p => {
+    const ranked = p.c.filter(r => r !== 'Not ranked'), nr = p.c.includes('Not ranked');
+    const conf = ranked.length ? 'CORE ' + orList([...ranked, ...(nr ? ['unranked'] : [])]) : nr ? 'unranked (Scopus-indexed)' : '';
+    return [p.j.length && `${orList(p.j)} journals`, conf && `${conf} conferences`].filter(Boolean);
+  };
+  const potText = p => potParts(p).length ? 'Potential to be published at ' + potParts(p).join(' and ') : '';
   const potHtml = t => {
-    const p = t.pot; if (!p.j && !p.c) return '';
-    const btn = (tab, rank, label) => `<button type="button" class="btn sm pven" data-tab="${tab}" data-dir="${esc(t.dir)}" data-rank="${esc(rank)}">${label}</button>`;
-    return `<h4>Publication potential</h4><div class="potbox">
-      <p>${p.j ? `Journal: <b>${esc(p.j)}</b>` : ''}${p.j && p.c ? ' · ' : ''}${p.c ? `Conference: <b>CORE ${esc(p.c)}</b>` : ''}</p>
+    const p = t.pot; if (!p.j.length && !p.c.length) return '';
+    const btn = (tab, rank, label) => `<button type="button" class="btn sm pven" data-tab="${tab}" data-dir="${esc(t.dir)}" data-rank="${esc(rank)}">${esc(label)}</button>`;
+    return `<div class="potbox">
+      <p class="potline">Potential to be published at ${potParts(p).map(x => `<b>${esc(x)}</b>`).join(' and ')}.</p>
       <p class="muted">A realistic target when the minimum success criteria are met; stronger results can aim higher.</p>
-      <div class="potbtns">${p.j ? btn('jour', p.j.split('–')[0], `${esc(p.j.split('–')[0])} journals for this direction`) : ''}${p.c ? btn('conf', p.c, `CORE ${esc(p.c)} conferences for this direction`) : ''}</div></div>`;
+      <div class="potbtns">${p.j.map(q => btn('jour', q, `${q} journals`)).join('')}${p.c.map(r => btn('conf', r, r === 'Not ranked' ? 'Unranked conferences' : `CORE ${r} conferences`)).join('')}</div></div>`;
   };
 
   const card = t => {
@@ -155,7 +169,7 @@
           ${t.vi ? `<p class="vi clamp">${esc(t.vi)}</p>` : '<p class="vi"></p>'}
           <p class="teaser clamp">${esc((t.fields.Context || '').split('\n')[0])}</p>
           <div class="tmeta">
-            ${t.pot.j || t.pot.c ? `<span class="pot" title="Publication potential: ${t.pot.j ? 'journal ' + esc(t.pot.j) : ''}${t.pot.j && t.pot.c ? ', ' : ''}${t.pot.c ? 'conference CORE ' + esc(t.pot.c) : ''}">${[t.pot.j, t.pot.c && 'CORE ' + t.pot.c].filter(Boolean).map(esc).join(' · ')}</span>` : ''}
+            ${t.pot.j.length || t.pot.c.length ? `<span class="pot" title="${esc(potText(t.pot))}">${esc(potText(t.pot))}</span>` : ''}
             <span class="tdir">${esc(t.dirName)}</span>
             ${closed ? `<span class="badge thesis">${esc(t.status)}</span>` : ''}
             ${ds.slice(0, 3).map(d => `<span class="dtag">${esc(d.name.replace(/\s*\(.*?\)\s*/g, ' ').trim())}</span>`).join('')}
@@ -230,7 +244,7 @@
       x.fields = { ...d.out, ...e.out };
       // Help the editor: lines that do not follow the template are listed in the browser console (F12)
       if (d.skipped.length || e.skipped.length) console.warn(`Topic ${x.code}: text outside the template is not shown:`, [...d.skipped, ...e.skipped]);
-      x.hay = norm([x.code, x.en, x.vi, x.dataset, x.desc, x.expect, x.pot.j, x.pot.c && 'CORE ' + x.pot.c].join(' '));
+      x.hay = norm([x.code, x.en, x.vi, x.dataset, x.desc, x.expect, potText(x.pot)].join(' '));
     });
     // Chip counts are open topics; taken ones get their own chip (shown only when there are some)
     const open = TOPICS.filter(t => !isClosed(t)), taken = TOPICS.length - open.length;

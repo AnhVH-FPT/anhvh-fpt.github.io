@@ -177,9 +177,10 @@ table([
      'Context: Organ delineation on CT is required ...\nProblem formulation: Input: a 3D CT volume. Output: organ masks.\nGap: ...\nProposed approach: ...\nImplementation steps:\n(1) ...\n(2) ...\nKey knowledge to learn: ...'),
     ('Research Expectation', 'Có', 'Kết quả mong đợi, PHẢI nhập theo mẫu ở mục 6a bên dưới. Gồm 6 mục, cùng quy tắc như Research Description.',
      'Deliverables: ...\nExpected results:\n(1) ...\n(2) ...\nBaselines: ...\nMetrics: ...\nExperimental protocol: ...\nMinimum success criteria: ...'),
-    ('Potential', 'Không', 'Khả năng công bố của đề tài, ghi 2 dòng trong cùng ô: "Journal: <hạng Q>" (Q1, Q2, Q3, Q4 hoặc một khoảng như Q1–Q2) và "Conference: CORE <hạng>" (A*, A, B hoặc C). '
-     'Đây là mục tiêu thực tế khi sinh viên đạt "Minimum success criteria". Trên web, thẻ đề tài có nhãn nhỏ (ví dụ "Q1–Q2 · CORE A"); khi mở thẻ có mục "Publication potential" với nút xem các tạp chí và hội nghị cùng hướng, cùng hạng.',
-     'Journal: Q1–Q2\nConference: CORE A'),
+    ('Potential', 'Không', 'Khả năng công bố của đề tài, nên chọn bằng các ô tick trong Database manager. Nếu sửa trực tiếp trong Excel thì ghi 2 dòng trong cùng ô: "Journal: " rồi các hạng Q cách nhau bằng dấu phẩy (Q1, Q2, Q3, Q4) '
+     'và "Conference: " rồi các hạng CORE (A*, A, B, C, Not ranked). Có thể chỉ ghi một trong hai dòng. Đây là mục tiêu thực tế khi sinh viên đạt "Minimum success criteria". '
+     'Trên web, thẻ đề tài hiện câu "Potential to be published at Q1 or Q2 journals and CORE A conferences"; khi mở thẻ có nút xem các tạp chí và hội nghị cùng hướng, cùng hạng.',
+     'Journal: Q1, Q2\nConference: A, B'),
 ])
 para('Mã đề tài (ví dụ MI-07) KHÔNG nhập trong Excel: web tự đánh mã = mã hướng + thứ tự của đề tài trong các dòng thuộc hướng đó, tính từ trên xuống. '
      'Dòng MI đầu tiên trong sheet là MI-01, dòng MI thứ hai là MI-02... (các dòng của hướng khác xen giữa không ảnh hưởng). Đề tài nằm trên thì số nhỏ hơn.', bold=True)
