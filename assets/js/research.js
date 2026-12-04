@@ -116,6 +116,7 @@
 
   /* ---------- topics (sheet "Topics") ---------- */
   let TOPICS = [], dir = 'all', page = 1, per = savedPer('per');
+  let tsort = (() => { const v = store.get('tsort'), sel = $('#tsort'); if (sel && [...sel.options].some(o => o.value === v)) sel.value = v; return sel ? sel.value : ''; })();
   const wantDir = new URLSearchParams(location.search).get('dir');            // research.html?dir=MI preselects a direction
   const isClosed = t => /taken|assigned|closed|full/i.test(t.status);
 
@@ -142,21 +143,30 @@
     return { j, c };
   };
   const orList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
-  // "Q1 or Q2 journals", "CORE A or B conferences", "CORE B or unranked conferences"
-  const potParts = p => {
+  // Tooltip text: "Potential to be published at Q1 or Q2 journals and CORE A or B conferences"
+  const potText = p => {
     const ranked = p.c.filter(r => r !== 'Not ranked'), nr = p.c.includes('Not ranked');
     const conf = ranked.length ? 'CORE ' + orList([...ranked, ...(nr ? ['unranked'] : [])]) : nr ? 'unranked (Scopus-indexed)' : '';
-    return [p.j.length && `${orList(p.j)} journals`, conf && `${conf} conferences`].filter(Boolean);
+    const parts = [p.j.length && `${orList(p.j)} journals`, conf && `${conf} conferences`].filter(Boolean);
+    return parts.length ? 'Potential to be published at ' + parts.join(' and ') : '';
   };
-  const potText = p => potParts(p).length ? 'Potential to be published at ' + potParts(p).join(' and ') : '';
+  // Compact badges next to the title: "Q1–Q2" (journals) and "CORE A/B" (conferences)
+  const jLabel = j => j.length > 1 && J_RANKS.indexOf(j[j.length - 1]) - J_RANKS.indexOf(j[0]) === j.length - 1 ? `${j[0]}–${j[j.length - 1]}` : j.join('/');
+  const cLabel = c => {
+    const ranked = c.filter(r => r !== 'Not ranked'), nr = c.includes('Not ranked');
+    return ranked.length ? 'CORE ' + ranked.join('/') + (nr ? '/NR' : '') : nr ? 'Unranked' : '';
+  };
+  const potBadges = p => (p.j.length ? `<span class="pot pj">${esc(jLabel(p.j))}</span>` : '') + (p.c.length ? `<span class="pot pc">${esc(cLabel(p.c))}</span>` : '');
   const potHtml = t => {
     const p = t.pot; if (!p.j.length && !p.c.length) return '';
     const btn = (tab, rank, label) => `<button type="button" class="btn sm pven" data-tab="${tab}" data-dir="${esc(t.dir)}" data-rank="${esc(rank)}">${esc(label)}</button>`;
-    return `<div class="potbox">
-      <p class="potline">Potential to be published at ${potParts(p).map(x => `<b>${esc(x)}</b>`).join(' and ')}.</p>
-      <p class="muted">A realistic target when the minimum success criteria are met; stronger results can aim higher.</p>
+    return `<h4>Publication potential</h4><div class="potbox">
+      <p class="muted">A realistic target when the minimum success criteria are met; stronger results can aim higher. See matching venues:</p>
       <div class="potbtns">${p.j.map(q => btn('jour', q, `${q} journals`)).join('')}${p.c.map(r => btn('conf', r, r === 'Not ranked' ? 'Unranked conferences' : `CORE ${r} conferences`)).join('')}</div></div>`;
   };
+  // Sort = by potential: best (lowest) journal quartile or CORE rank first; topics without one go last
+  const bestJ = t => t.pot.j.length ? J_RANKS.indexOf(t.pot.j[0]) : 9, bestC = t => t.pot.c.length ? C_RANKS.indexOf(t.pot.c[0]) : 9;
+  const TSORT = { j: (a, b) => bestJ(a) - bestJ(b) || bestC(a) - bestC(b), c: (a, b) => bestC(a) - bestC(b) || bestJ(a) - bestJ(b) };
 
   const card = t => {
     const closed = isClosed(t);
@@ -165,11 +175,10 @@
       <summary>
         <span class="tcode">${esc(t.code)}</span>
         <div class="thead">
-          <h3 class="clamp" title="${esc(t.en)}">${esc(t.en)}</h3>
+          <div class="ttl"><h3 class="clamp" title="${esc(t.en)}">${esc(t.en)}</h3>${t.pot.j.length || t.pot.c.length ? `<span class="pots" title="${esc(potText(t.pot))}">${potBadges(t.pot)}</span>` : ''}</div>
           ${t.vi ? `<p class="vi clamp">${esc(t.vi)}</p>` : '<p class="vi"></p>'}
           <p class="teaser clamp">${esc((t.fields.Context || '').split('\n')[0])}</p>
           <div class="tmeta">
-            ${t.pot.j.length || t.pot.c.length ? `<span class="pot" title="${esc(potText(t.pot))}">${esc(potText(t.pot))}</span>` : ''}
             <span class="tdir">${esc(t.dirName)}</span>
             ${closed ? `<span class="badge thesis">${esc(t.status)}</span>` : ''}
             ${ds.slice(0, 3).map(d => `<span class="dtag">${esc(d.name.replace(/\s*\(.*?\)\s*/g, ' ').trim())}</span>`).join('')}
@@ -199,7 +208,8 @@
   const filtered = () => {
     // Taken topics appear only under the "Taken" chip; every other view lists open topics only
     const q = norm($('#q').value.trim());
-    return TOPICS.filter(t => (dir === 'taken' ? isClosed(t) : !isClosed(t) && (dir === 'all' || t.dir === dir)) && (!q || t.hay.includes(q)));
+    const list = TOPICS.filter(t => (dir === 'taken' ? isClosed(t) : !isClosed(t) && (dir === 'all' || t.dir === dir)) && (!q || t.hay.includes(q)));
+    return TSORT[tsort] ? list.sort((a, b) => TSORT[tsort](a, b) || a.ord - b.ord) : list;
   };
   const drawTopics = () => {
     const list = filtered(), pages = Math.max(1, Math.ceil(list.length / per));
@@ -239,6 +249,7 @@
     // Order: directions as in the Directions sheet, then row order in the Topics sheet (= code number)
     const rank = new Map(DIRS.map((d, i) => [d.code, i]));
     TOPICS.sort((a, b) => rank.get(a.dir) - rank.get(b.dir) || a.i - b.i);
+    TOPICS.forEach((x, k) => { x.ord = k; });                    // default order, the tie-break of the potential sorts
     TOPICS.forEach(x => {
       const d = parseFields(x.desc, DESC_FIELDS), e = parseFields(x.expect, EXP_FIELDS);
       x.fields = { ...d.out, ...e.out };
@@ -272,6 +283,7 @@
   $('#dirs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dir = b.dataset.dir; page = 1; drawTopics(); } });
   let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { page = 1; drawTopics(); }, 120); });
   $('#per').addEventListener('change', () => { per = +$('#per').value; store.set('per', per); page = 1; drawTopics(); });
+  $('#tsort').addEventListener('change', () => { tsort = $('#tsort').value; store.set('tsort', tsort); page = 1; drawTopics(); });
   $('#pager').addEventListener('click', e => {
     const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return;
     page = +b.dataset.p; drawTopics();
