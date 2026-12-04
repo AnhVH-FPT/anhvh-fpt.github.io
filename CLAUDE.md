@@ -4,7 +4,7 @@ Read this before changing anything. It records how the site works and the decisi
 
 ## Working with the owner
 
-- The owner writes in Vietnamese: answer in Vietnamese. Website text stays in **English**; the Excel guide sheet is in **Vietnamese**.
+- The owner writes in Vietnamese: answer in Vietnamese. Website text stays in **English**; the Excel guide sheet is in **Vietnamese**. Website English uses **American spelling** (color, analyze, tumor, modeling, labeled, optimization; owner's request, December 2026); keep official names as they are (journal and conference names, dataset names such as "M&Ms (Multi-Centre, …)").
 - The owner publishes with **GitHub Desktop** and pushes personally. Never push, never force-push, never open PRs unless asked.
 - The owner's local checkout is `E:\Research\anhvh-fpt.github.io` on branch `main` (this is what GitHub Desktop shows; it moved there from `E:\Coding\Resume`, which no longer exists). Commit there, or, if you work in a worktree or another branch, commit there and bring the work into that folder with a fast-forward:
   `git -C "E:/Research/anhvh-fpt.github.io" merge --ff-only <your-branch>`, and tell the owner to press **Push origin**.

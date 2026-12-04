@@ -154,7 +154,7 @@
   const jLabel = j => j.length > 1 && J_RANKS.indexOf(j[j.length - 1]) - J_RANKS.indexOf(j[0]) === j.length - 1 ? `${j[0]}–${j[j.length - 1]}` : j.join('/');
   const cLabel = c => {
     const ranked = c.filter(r => r !== 'Not ranked'), nr = c.includes('Not ranked');
-    // three or more neighbouring ranks become a range: A*, A, B, C -> "A*–C"
+    // three or more neighboring ranks become a range: A*, A, B, C -> "A*–C"
     const run = ranked.length > 2 && C_RANKS.indexOf(ranked[ranked.length - 1]) - C_RANKS.indexOf(ranked[0]) === ranked.length - 1;
     return ranked.length ? 'CORE ' + (run ? ranked[0] + '–' + ranked[ranked.length - 1] : ranked.join('/')) + (nr ? '/NR' : '') : nr ? 'Unranked' : '';
   };
