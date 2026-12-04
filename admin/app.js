@@ -58,7 +58,7 @@ const CFG = {
       'Research Expectation': { big: 1, wide: 1, template: EXPC },
       Potential: { potential: 1, wide: 1, hint: 'Đánh dấu các hạng tạp chí và hạng hội nghị (CORE) mà đề tài có thể đăng được, chọn bao nhiêu ô cũng được. Đăng được ở hạng nào thì cũng đăng được ở các hạng thấp hơn, nên khi tick một hạng tạp chí hoặc hội nghị, các hạng thấp hơn cùng nhóm sẽ được tick theo. Nên đánh giá khắt khe: nhóm sinh viên, máy tính cá nhân, đạt mức tối thiểu thì thường chỉ tới Q3–Q4 và CORE C hoặc hội nghị không xếp hạng. Trên web hiện thành nhãn nhỏ dưới mã đề tài và dùng cho bộ lọc Journal, Conference.' },
     },
-    site: r => 'research.html#' + r._code,
+    site: r => 'research.html#' + (r._code || 'topics'),     // the sheet header passes no row: open the topic list
   },
   Conferences: {
     icon: '🎤', desc: 'Các hội nghị có kỷ yếu Scopus, hiện ở tab Conferences trong mục Where to publish.', key: 'Conference', title: r => r.Conference + (r['Full Name'] ? ' · ' + r['Full Name'] : ''),

@@ -89,7 +89,7 @@ table([
     ('Publications', 'Trang chủ', 'Danh sách bài báo, mục Publications (xem mục 3).', '13 bài'),
     ('Projects', 'Trang chủ', 'Đề tài luận văn đang hướng dẫn, mục Undergraduate thesis projects (mục 4).', 'Fall 2026 ...'),
     ('Directions', 'Cả hai trang', 'Các hướng nghiên cứu: thẻ Research interests ở trang chủ và nút lọc đề tài ở research.html (mục 5).', 'CV, MI, XAI, EDGE, VLM'),
-    ('Topics', 'research.html', 'Đề tài cho sinh viên, mục Research topics (mục 6 và 6a).', 'khoảng 275 đề tài'),
+    ('Topics', 'research.html', 'Đề tài cho sinh viên, mục Research topics (mục 6 và 6a).', 'khoảng 300 đề tài'),
     ('Conferences', 'research.html', 'Hội nghị có kỷ yếu Scopus, tab Conferences của mục Where to publish (mục 7).', 'khoảng 200 hội nghị'),
     ('Journals', 'research.html', 'Tạp chí, tab Journals của mục Where to publish (mục 8).', 'khoảng 200 tạp chí'),
     ('Venue Notes', 'research.html', 'Ghi chú hiện dưới bảng hội nghị/tạp chí (mục 8).', ''),
