@@ -178,7 +178,7 @@ table([
     ('Research Expectation', 'Có', 'Kết quả mong đợi, PHẢI nhập theo mẫu ở mục 6a bên dưới. Gồm 6 mục, cùng quy tắc như Research Description.',
      'Deliverables: ...\nExpected results:\n(1) ...\n(2) ...\nBaselines: ...\nMetrics: ...\nExperimental protocol: ...\nMinimum success criteria: ...'),
     ('Potential', 'Không', 'Khả năng công bố của đề tài, nên chọn bằng các ô tick trong Database manager. Nếu sửa trực tiếp trong Excel thì ghi 2 dòng trong cùng ô: "Journal: " rồi các hạng Q cách nhau bằng dấu phẩy (Q1, Q2, Q3, Q4) '
-     'và "Conference: " rồi các hạng CORE (A*, A, B, C, Not ranked). Có thể chỉ ghi một trong hai dòng. Đây là mục tiêu thực tế khi sinh viên đạt "Minimum success criteria", nên chấm khắt khe (thường là Q3–Q4, CORE C hoặc Not ranked). '
+     'và "Conference: " rồi các hạng CORE (A*, A, B, C, Not ranked). Có thể chỉ ghi một trong hai dòng. Đây là mục tiêu thực tế khi sinh viên đạt "Minimum success criteria", nên chấm khắt khe (thường là Q3–Q4, CORE C hoặc Not ranked). Phần tạp chí ghi đủ từ hạng cao nhất tới Q4, ví dụ Q2, Q3, Q4. '
      'Trên web, hạng hiện thành nhãn nhỏ dưới mã đề tài và dùng cho bộ lọc Journal, Conference ở danh sách đề tài; khi mở thẻ có nút xem các tạp chí và hội nghị cùng hướng, cùng hạng.',
      'Journal: Q3, Q4\nConference: C, Not ranked'),
 ])
