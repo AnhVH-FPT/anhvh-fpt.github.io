@@ -1,13 +1,13 @@
 /* Academic personal website: Ha Anh Vu. Edit the tokens below to re-theme. */
 :root{
-  --bg:#fafbff;--surface:#ffffff;--ink:#0a1730;--muted:#55627a;--line:#dfe5f0;
+  --bg:#fafbff;--surface:#ffffff;--ink:#0a1730;--muted:#55627a;--line:#dfe5f0;--ctl:#dfe5f0;
   --brand:#1b4dff;--soft:#eaf0ff;--navbg:rgba(250,251,255,.86);--net:#1b4dff;--panel:#0a1730;
   --s-pub:#047857;--s-acc:#1d4ed8;--s-sub:#b45309;--s-pre:#7c3aed;--s-the:#475569;
   color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
 :root[data-theme=dark]{
-  --bg:#08101f;--surface:#0f1a30;--ink:#e9eefb;--muted:#97a5c0;--line:#22304d;
+  --bg:#08101f;--surface:#0f1a30;--ink:#e9eefb;--muted:#97a5c0;--line:#22304d;--ctl:#56699a;
   --brand:#7b9bff;--soft:#14213f;--navbg:rgba(8,16,31,.86);--net:#7b9bff;--panel:#101c38;
   --s-pub:#34d399;--s-acc:#93c5fd;--s-sub:#fbbf24;--s-pre:#c4b5fd;--s-the:#cbd5e1;color-scheme:dark;
 }
@@ -35,7 +35,7 @@ p{margin-bottom:12px}
 /* The menu scrolls sideways on phones: keep the blue button pinned at its right edge so it is always visible */
 .nav nav a.nav-cta{background:#1b4dff;color:#fff;font-weight:600;margin-left:6px;position:sticky;right:0;box-shadow:-10px 0 12px 2px var(--navbg)}
 .nav nav a.nav-cta:hover{background:#133bd1;color:#fff}
-#theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1rem;cursor:pointer}
+#theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--ctl);background:var(--surface);color:var(--ink);font-size:1rem;cursor:pointer}
 
 /* Hero */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--soft),transparent 70%)}
@@ -52,7 +52,7 @@ h1{font-size:clamp(2.8rem,7vw,4.4rem);line-height:1.02;font-weight:700;letter-sp
 .btn.pri:hover{background:#133bd1;color:#fff}
 .btn.light{background:#fff;border-color:#fff;color:#0a1730}
 .btn.light:hover{background:#dbe4ff;color:#0a1730}
-.avatar{position:relative;width:240px;height:240px;border-radius:50%;background:var(--brand);color:#fff;border:5px solid var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.avatar{position:relative;width:240px;height:240px;border-radius:50%;background:#1b4dff;color:#fff;border:5px solid var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .avatar span{font-size:3.6rem;font-weight:700;line-height:1}
 .avatar small{font-size:.72rem;max-width:150px;margin-top:8px;opacity:.9;line-height:1.3}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
