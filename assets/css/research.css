@@ -54,6 +54,12 @@
 .topic[open] .tmeta{flex-wrap:wrap;height:auto;white-space:normal}
 .tdir{font-size:.78rem;font-weight:600;color:var(--muted)}
 .dtag{font-size:.76rem;padding:1px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+/* Publication potential (Topics "Potential" column): badge on the card, box with venue buttons in the opened card */
+.pot{flex:none;font-size:.76rem;font-weight:600;padding:1px 8px;border-radius:6px;color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.potbox p{margin:0 0 6px}
+.potbox .muted{font-size:.85rem}
+.potbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.potbtns .btn{cursor:pointer;font-family:inherit;font-size:.85rem;padding:6px 12px}
 .topic.closed h3{color:var(--muted)}
 .tbody{padding:0 0 28px 84px}
 .tcols{display:grid;grid-template-columns:1fr 1fr;gap:34px}

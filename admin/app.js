@@ -50,12 +50,14 @@ const CFG = {
   Topics: {
     icon: '🧪', desc: 'Các đề tài cho sinh viên, hiện ở mục Research topics trên research.html. Mã đề tài gồm mã hướng và vị trí của dòng trong hướng đó.', key: 'English Title',
     title: r => r['English Title'], codeCol: true, filters: ['Direction', 'Status'],
-    cols: ['Direction', 'Status', 'English Title', 'Dataset'], required: ['Direction', 'Status', 'English Title', 'Research Description', 'Research Expectation'],
+    cols: ['Direction', 'Status', 'English Title', 'Potential'], required: ['Direction', 'Status', 'English Title', 'Research Description', 'Research Expectation'],
     fields: {
       'Vietnamese Title': { long: 2, wide: 1 }, 'English Title': { long: 2, wide: 1 },
       Dataset: { datasets: 1, wide: 1, hint: 'Phải có tên, link có thể bỏ trống. Trên web, tên dataset hiện thành link tới trang của dataset.' },
       'Research Description': { big: 1, wide: 1, template: DESC },
       'Research Expectation': { big: 1, wide: 1, template: EXPC },
+      Potential: { long: 2, wide: 1, hint: 'Khả năng công bố, ghi 2 dòng: "Journal: Q2" (hoặc một khoảng như Q1–Q2) và "Conference: CORE B" (A*, A, B hoặc C). Trên web hiện thành nhãn trên thẻ đề tài và nút mở danh sách tạp chí, hội nghị phù hợp.',
+        quick: ['Journal: Q1–Q2', 'Journal: Q2', 'Journal: Q2–Q3', 'Conference: CORE A', 'Conference: CORE B', 'Conference: CORE C'] },
     },
     site: r => 'research.html#' + r._code,
   },
@@ -280,6 +282,11 @@ function checkRow(sheet, r, all) {
         if (n < 3) add('warn', h, `Context mới có ${n} câu, cần ít nhất 3 câu.`);
       }
     }
+    if (r.Potential) {
+      const p = r.Potential;
+      if (!/journal\s*:\s*Q[1-4](\s*[–-]\s*Q[1-4])?/i.test(p) && !/conference\s*:\s*(CORE\s*)?(A\*|[ABC])(?![\w*])/i.test(p))
+        add('warn', 'Potential', 'Web chưa đọc được nội dung này. Nên ghi "Journal: Q2" và "Conference: CORE B", mỗi ý một dòng.');
+    } else add('warn', 'Potential', 'Chưa đánh giá khả năng công bố, trên web đề tài sẽ không có nhãn Q/CORE.');
     if (r.Dataset) {
       const ds = parseDatasets(r.Dataset);
       if (ds.some(d => !d.name)) add('err', 'Dataset', 'Có dataset chưa có tên.');
@@ -488,6 +495,7 @@ const GUIDE_HTML = `
   <li><b>Research Description</b> phải có đủ 6 mục, mỗi mục bắt đầu ở đầu dòng bằng đúng tên mục và dấu hai chấm: Context, Problem formulation, Gap, Proposed approach, Implementation steps, Key knowledge to learn. <b>Research Expectation</b> cũng vậy: Deliverables, Expected results, Baselines, Metrics, Experimental protocol, Minimum success criteria. Dấu ✓/✗ bên dưới ô cho biết mục nào còn thiếu; nút “Thêm các mục còn thiếu” sẽ điền sẵn tên mục.</li>
   <li><b>Context</b> là đoạn tóm tắt hiện trên thẻ đề tài, cần ít nhất 3 câu: bối cảnh, khó khăn hiện tại và việc sinh viên sẽ làm. Góc phải của ô có hiện số từ và số câu.</li>
   <li>Để đánh số các bước hoặc kết quả: xuống dòng sau dấu hai chấm, mỗi ý một dòng, bắt đầu bằng (1), (2), (3)…</li>
+  <li><b>Potential</b> là khả năng công bố của đề tài, ghi 2 dòng: <code>Journal: Q2</code> (hoặc khoảng <code>Q1–Q2</code>) và <code>Conference: CORE B</code>. Đây là mục tiêu thực tế nếu sinh viên đạt “Minimum success criteria”. Trên web, thẻ đề tài có nhãn như “Q1–Q2 · CORE A”; khi mở thẻ sẽ có nút xem ngay các tạp chí, hội nghị cùng hướng và cùng hạng.</li>
 </ul></details>
 
 <details><summary>10. Conferences (hội nghị)</summary>

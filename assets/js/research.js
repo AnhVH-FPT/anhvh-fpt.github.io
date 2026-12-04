@@ -129,6 +129,21 @@
     return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
+  // Potential column: "Journal: Q1–Q2" and "Conference: CORE A" (one per line). Either line may be missing.
+  const potOf = s => {
+    const j = (txt(s).match(/journal\s*:\s*(Q[1-4](?:\s*[–-]\s*Q[1-4])?)/i) || [])[1] || '';
+    const c = (txt(s).match(/conference\s*:\s*(?:CORE\s*)?(A\*|[ABC](?![\w*]))/i) || [])[1] || '';
+    return { j: j.replace(/\s*[–-]\s*/, '–').toUpperCase(), c: c.toUpperCase() };
+  };
+  const potHtml = t => {
+    const p = t.pot; if (!p.j && !p.c) return '';
+    const btn = (tab, rank, label) => `<button type="button" class="btn sm pven" data-tab="${tab}" data-dir="${esc(t.dir)}" data-rank="${esc(rank)}">${label}</button>`;
+    return `<h4>Publication potential</h4><div class="potbox">
+      <p>${p.j ? `Journal: <b>${esc(p.j)}</b>` : ''}${p.j && p.c ? ' · ' : ''}${p.c ? `Conference: <b>CORE ${esc(p.c)}</b>` : ''}</p>
+      <p class="muted">A realistic target when the minimum success criteria are met; stronger results can aim higher.</p>
+      <div class="potbtns">${p.j ? btn('jour', p.j.split('–')[0], `${esc(p.j.split('–')[0])} journals for this direction`) : ''}${p.c ? btn('conf', p.c, `CORE ${esc(p.c)} conferences for this direction`) : ''}</div></div>`;
+  };
+
   const card = t => {
     const closed = isClosed(t);
     const ds = datasets(t.dataset);
@@ -140,6 +155,7 @@
           ${t.vi ? `<p class="vi clamp">${esc(t.vi)}</p>` : '<p class="vi"></p>'}
           <p class="teaser clamp">${esc((t.fields.Context || '').split('\n')[0])}</p>
           <div class="tmeta">
+            ${t.pot.j || t.pot.c ? `<span class="pot" title="Publication potential: ${t.pot.j ? 'journal ' + esc(t.pot.j) : ''}${t.pot.j && t.pot.c ? ', ' : ''}${t.pot.c ? 'conference CORE ' + esc(t.pot.c) : ''}">${[t.pot.j, t.pot.c && 'CORE ' + t.pot.c].filter(Boolean).map(esc).join(' · ')}</span>` : ''}
             <span class="tdir">${esc(t.dirName)}</span>
             ${closed ? `<span class="badge thesis">${esc(t.status)}</span>` : ''}
             ${ds.slice(0, 3).map(d => `<span class="dtag">${esc(d.name.replace(/\s*\(.*?\)\s*/g, ' ').trim())}</span>`).join('')}
@@ -150,6 +166,7 @@
         <div class="tcols">
           <div><h4>Research description</h4>${fieldsHtml(t, DESC_FIELDS)}</div>
           <div><h4>Research expectation</h4>${fieldsHtml(t, EXP_FIELDS)}
+            ${potHtml(t)}
             ${ds.length ? `<h4>Datasets</h4><ul class="dlist">${ds.map(d => `<li>${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}</a>` : esc(d.name)}</li>`).join('')}</ul>` : ''}
           </div>
         </div>
@@ -200,7 +217,7 @@
       // (first row of MI = MI-01). Deleting or moving a row therefore renumbers the topics after it.
       TOPICS.push({ i, code: `${d.code}-${String(d.count).padStart(2, '0')}`, dir: d.code, dirName: d.name,
         en: r['english title'], vi: r['vietnamese title'], dataset: r.dataset, status: r.status,
-        desc: r['research description'], expect: r['research expectation'] });
+        desc: r['research description'], expect: r['research expectation'], pot: potOf(r.potential) });
     });
     DIRS = DIRS.filter(d => d.count);
     if (wantDir && dirByCode(wantDir)) dir = dirByCode(wantDir).code;
@@ -213,7 +230,7 @@
       x.fields = { ...d.out, ...e.out };
       // Help the editor: lines that do not follow the template are listed in the browser console (F12)
       if (d.skipped.length || e.skipped.length) console.warn(`Topic ${x.code}: text outside the template is not shown:`, [...d.skipped, ...e.skipped]);
-      x.hay = norm([x.code, x.en, x.vi, x.dataset, x.desc, x.expect].join(' '));
+      x.hay = norm([x.code, x.en, x.vi, x.dataset, x.desc, x.expect, x.pot.j, x.pot.c && 'CORE ' + x.pot.c].join(' '));
     });
     // Chip counts are open topics; taken ones get their own chip (shown only when there are some)
     const open = TOPICS.filter(t => !isClosed(t)), taken = TOPICS.length - open.length;
@@ -522,6 +539,13 @@
     const sb = e.target.closest('.sortbtn');
     if (sb) { pushSort(sb.dataset.sort, true); vpage = 1; drawVenues(); return; }
     if (e.target.closest('#vsortreset')) { SORT[tab] = [...SORT0[tab]]; vpage = 1; drawVenues(); }
+  });
+  // "Publication potential" buttons in an opened topic: show the venues of that direction and rank
+  $('#list').addEventListener('click', e => {
+    const b = e.target.closest('.pven'); if (!b) return;
+    tab = b.dataset.tab; F[tab] = { ...DEF[tab], dir: b.dataset.dir, rank: b.dataset.rank };
+    vpage = 1; buildFields(); drawVenues();
+    $('#venues').scrollIntoView({ block: 'start' });
   });
   $('#vsort').addEventListener('change', e => { pushSort(e.target.value, false); vpage = 1; drawVenues(); });
   $('#vper').addEventListener('change', () => { vper = +$('#vper').value; store.set('vper', vper); vpage = 1; drawVenues(); });
