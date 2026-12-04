@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=15">
-<link rel="stylesheet" href="assets/css/research.css?v=25">
+<link rel="stylesheet" href="assets/css/research.css?v=26">
 <!-- Page texts come from the "Page Text" sheet (Page = Research) of data/database.xlsx: hide them until it is read (max 3 s) -->
 <script>document.documentElement.classList.add('dbwait');setTimeout(function(){document.documentElement.classList.remove('dbwait')},3000);</script>
 </head>
@@ -73,7 +73,9 @@
   <div class="dirs" id="dirs" role="group" aria-label="Filter by research direction"></div>
   <div class="tools">
     <input id="q" type="search" placeholder="Search title, model, dataset…" aria-label="Search topics">
-    <label class="per">Sort <select id="tsort" aria-label="Sort topics"><option value="">Default order</option><option value="j">Journal potential (Q1 first)</option><option value="c">Conference potential (CORE A* first)</option></select></label>
+    <label class="per">Journal <select id="tj" aria-label="Topics publishable in journals of this rank"><option value="">Any</option></select></label>
+    <label class="per">Conference <select id="tc" aria-label="Topics publishable at conferences of this rank"><option value="">Any</option></select></label>
+    <label class="per">Sort <select id="tsort" aria-label="Sort topics"><option value="">Default order</option><option value="j">Best journal rank first</option><option value="c">Best conference rank first</option></select></label>
     <label class="per">Show <select id="per" aria-label="Topics per page"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option></select> per page</label>
     <span class="count" id="count" aria-live="polite"></span>
   </div>
@@ -131,7 +133,7 @@
 <footer><div class="wrap"><span>&copy; 2026 Ha Anh Vu. <a href="index.html">Back to the main page</a></span><span class="visits" id="visits" hidden title="Total page views of this website, counted by GoatCounter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b id="visits-n"></b> visits</span></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="assets/js/research.js?v=35"></script>
+<script src="assets/js/research.js?v=36"></script>
 <script src="assets/js/contact.js?v=3"></script>
 <!-- Visit statistics: GoatCounter (no cookies). Dashboard: https://haanhvu010799.goatcounter.com (localhost visits are not counted) -->
 <script data-goatcounter="https://haanhvu010799.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

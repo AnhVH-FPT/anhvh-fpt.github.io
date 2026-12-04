@@ -56,7 +56,7 @@ const CFG = {
       Dataset: { datasets: 1, wide: 1, hint: 'Phải có tên, link có thể bỏ trống. Trên web, tên dataset hiện thành link tới trang của dataset.' },
       'Research Description': { big: 1, wide: 1, template: DESC },
       'Research Expectation': { big: 1, wide: 1, template: EXPC },
-      Potential: { potential: 1, wide: 1, hint: 'Đánh dấu các hạng tạp chí và hạng hội nghị (CORE) mà đề tài có thể đăng được, chọn bao nhiêu ô cũng được. Trên web hiện thành câu "Potential to be published at …" trên thẻ đề tài, kèm nút mở danh sách tạp chí, hội nghị phù hợp.' },
+      Potential: { potential: 1, wide: 1, hint: 'Đánh dấu các hạng tạp chí và hạng hội nghị (CORE) mà đề tài có thể đăng được, chọn bao nhiêu ô cũng được. Nên đánh giá khắt khe: nhóm sinh viên, máy tính cá nhân, đạt mức tối thiểu thì thường chỉ tới Q3–Q4 và CORE C hoặc hội nghị không xếp hạng. Trên web hiện thành nhãn nhỏ dưới mã đề tài và dùng cho bộ lọc Journal, Conference.' },
     },
     site: r => 'research.html#' + r._code,
   },
@@ -284,7 +284,7 @@ function checkRow(sheet, r, all) {
     if (r.Potential) {
       const p = parsePotential(r.Potential);
       if (!p.j.length && !p.c.length) add('warn', 'Potential', 'Web chưa đọc được nội dung này. Hãy mở đề tài và chọn lại các ô Journal, Conference.');
-    } else add('warn', 'Potential', 'Chưa chọn khả năng công bố, trên web đề tài sẽ không có dòng "Potential to be published at …".');
+    } else add('warn', 'Potential', 'Chưa chọn khả năng công bố, trên web đề tài sẽ không có nhãn hạng và không hiện khi lọc theo hạng.');
     if (r.Dataset) {
       const ds = parseDatasets(r.Dataset);
       if (ds.some(d => !d.name)) add('err', 'Dataset', 'Có dataset chưa có tên.');
@@ -509,7 +509,7 @@ const GUIDE_HTML = `
   <li><b>Research Description</b> phải có đủ 6 mục, mỗi mục bắt đầu ở đầu dòng bằng đúng tên mục và dấu hai chấm: Context, Problem formulation, Gap, Proposed approach, Implementation steps, Key knowledge to learn. <b>Research Expectation</b> cũng vậy: Deliverables, Expected results, Baselines, Metrics, Experimental protocol, Minimum success criteria. Dấu ✓/✗ bên dưới ô cho biết mục nào còn thiếu; nút “Thêm các mục còn thiếu” sẽ điền sẵn tên mục.</li>
   <li><b>Context</b> là đoạn tóm tắt hiện trên thẻ đề tài, cần ít nhất 3 câu: bối cảnh, khó khăn hiện tại và việc sinh viên sẽ làm. Góc phải của ô có hiện số từ và số câu.</li>
   <li>Để đánh số các bước hoặc kết quả: xuống dòng sau dấu hai chấm, mỗi ý một dòng, bắt đầu bằng (1), (2), (3)…</li>
-  <li><b>Potential</b> là khả năng công bố của đề tài: tick các hạng tạp chí (Q1–Q4) và hạng hội nghị CORE (A* đến Not ranked) phù hợp, chọn nhiều ô cũng được, có thể chọn cả tạp chí lẫn hội nghị. Đây là mục tiêu thực tế nếu sinh viên đạt “Minimum success criteria”. Trên web, thẻ đề tài hiện câu như “Potential to be published at Q1 or Q2 journals and CORE A conferences”; khi mở thẻ có nút xem ngay các tạp chí, hội nghị cùng hướng và cùng hạng.</li>
+  <li><b>Potential</b> là khả năng công bố của đề tài: tick các hạng tạp chí (Q1–Q4) và hạng hội nghị CORE (A* đến Not ranked) phù hợp, chọn nhiều ô cũng được, có thể chọn cả tạp chí lẫn hội nghị. Đây là mục tiêu thực tế nếu sinh viên đạt “Minimum success criteria”, nên chấm khắt khe để sinh viên không kỳ vọng quá cao. Trên web, hạng hiện thành nhãn nhỏ ngay dưới mã đề tài (ví dụ “Q3–Q4”, “CORE C/NR”), sinh viên lọc được đề tài theo hạng tạp chí, hạng hội nghị; khi mở thẻ có nút xem ngay các tạp chí, hội nghị cùng hướng và cùng hạng.</li>
 </ul></details>
 
 <details><summary>10. Conferences (hội nghị)</summary>

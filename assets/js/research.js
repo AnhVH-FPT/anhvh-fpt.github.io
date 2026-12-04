@@ -161,7 +161,6 @@
     const p = t.pot; if (!p.j.length && !p.c.length) return '';
     const btn = (tab, rank, label) => `<button type="button" class="btn sm pven" data-tab="${tab}" data-dir="${esc(t.dir)}" data-rank="${esc(rank)}">${esc(label)}</button>`;
     return `<h4>Publication potential</h4><div class="potbox">
-      <p class="muted">A realistic target when the minimum success criteria are met; stronger results can aim higher. See matching venues:</p>
       <div class="potbtns">${p.j.map(q => btn('jour', q, `${q} journals`)).join('')}${p.c.map(r => btn('conf', r, r === 'Not ranked' ? 'Unranked conferences' : `CORE ${r} conferences`)).join('')}</div></div>`;
   };
   // Sort = by potential: best (lowest) journal quartile or CORE rank first; topics without one go last
@@ -173,9 +172,9 @@
     const ds = datasets(t.dataset);
     return `<details class="topic${closed ? ' closed' : ''}" id="${esc(t.code)}">
       <summary>
-        <span class="tcode">${esc(t.code)}</span>
+        <div class="tside"><span class="tcode">${esc(t.code)}</span>${t.pot.j.length || t.pot.c.length ? `<span class="pots" title="${esc(potText(t.pot))}">${potBadges(t.pot)}</span>` : ''}</div>
         <div class="thead">
-          <div class="ttl"><h3 class="clamp" title="${esc(t.en)}">${esc(t.en)}</h3>${t.pot.j.length || t.pot.c.length ? `<span class="pots" title="${esc(potText(t.pot))}">${potBadges(t.pot)}</span>` : ''}</div>
+          <h3 class="clamp" title="${esc(t.en)}">${esc(t.en)}</h3>
           ${t.vi ? `<p class="vi clamp">${esc(t.vi)}</p>` : '<p class="vi"></p>'}
           <p class="teaser clamp">${esc((t.fields.Context || '').split('\n')[0])}</p>
           <div class="tmeta">
@@ -205,18 +204,36 @@
   };
 
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-  const filtered = () => {
+  // Journal / Conference selects: topics whose Potential includes that rank; they combine with the direction chips and search
+  const POTF = [['tj', 'j', J_RANKS, 'Any', q => q], ['tc', 'c', C_RANKS, 'Any', r => r === 'Not ranked' ? 'Unranked' : 'CORE ' + r]];
+  const potOk = (t, skip) => POTF.every(([id, k]) => id === skip || !$('#' + id).value || t.pot[k].includes($('#' + id).value));
+  const baseList = () => {
     // Taken topics appear only under the "Taken" chip; every other view lists open topics only
     const q = norm($('#q').value.trim());
-    const list = TOPICS.filter(t => (dir === 'taken' ? isClosed(t) : !isClosed(t) && (dir === 'all' || t.dir === dir)) && (!q || t.hay.includes(q)));
+    return TOPICS.filter(t => (dir === 'taken' ? isClosed(t) : !isClosed(t) && (dir === 'all' || t.dir === dir)) && (!q || t.hay.includes(q)));
+  };
+  const filtered = () => {
+    const list = baseList().filter(t => potOk(t));
     return TSORT[tsort] ? list.sort((a, b) => TSORT[tsort](a, b) || a.ord - b.ord) : list;
+  };
+  // Options show how many topics each rank would give with the other filters as they are
+  const drawPotFilters = () => {
+    const base = baseList();
+    POTF.forEach(([id, k, ranks, any, label]) => {
+      const sel = $('#' + id), v = sel.value, rest = base.filter(t => potOk(t, id));
+      sel.innerHTML = `<option value="">${any}</option>` + ranks.map(r => [r, rest.filter(t => t.pot[k].includes(r)).length])
+        .filter(([r, n]) => n || r === v).map(([r, n]) => `<option value="${esc(r)}">${esc(label(r))} (${n})</option>`).join('');
+      sel.value = v; sel.classList.toggle('on', !!v);
+    });
   };
   const drawTopics = () => {
     const list = filtered(), pages = Math.max(1, Math.ceil(list.length / per));
     page = Math.min(Math.max(1, page), pages);
     const from = (page - 1) * per, shown = list.slice(from, from + per);
-    $('#list').innerHTML = shown.map(card).join('') || `<div class="empty tempty">No topic matches your search${dir !== 'all' ? ' in this group' : ''}.
-      ${dir !== 'all' ? '<button type="button" class="linkbtn" data-tfix="all">Search all directions</button>' : ''}<button type="button" class="linkbtn" data-tfix="clear">Clear search</button></div>`;
+    const potOn = POTF.some(([id]) => $('#' + id).value);
+    $('#list').innerHTML = shown.map(card).join('') || `<div class="empty tempty">No topic matches your search${dir !== 'all' ? ' in this group' : ''}${potOn ? ' with these publication ranks' : ''}.
+      ${dir !== 'all' ? '<button type="button" class="linkbtn" data-tfix="all">Search all directions</button>' : ''}${potOn ? '<button type="button" class="linkbtn" data-tfix="pot">Any publication rank</button>' : ''}<button type="button" class="linkbtn" data-tfix="clear">Clear search</button></div>`;
+    drawPotFilters();
     $('#pager').innerHTML = pagerHtml(page, pages);
     $('#count').innerHTML = list.length ? `Showing <b>${from + 1}–${from + shown.length}</b> of <b>${list.length}</b> topic${list.length === 1 ? '' : 's'}` : '';
     $$('#dirs button').forEach(b => b.classList.toggle('on', b.dataset.dir === dir));
@@ -271,7 +288,7 @@
     const id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
     let el = document.getElementById(id);
     if (!el && TOPICS.some(t => t.code === id)) {                              // go to the page that holds this topic
-      if (!filtered().some(t => t.code === id)) { dir = isClosed(TOPICS.find(t => t.code === id)) ? 'taken' : 'all'; $('#q').value = ''; }
+      if (!filtered().some(t => t.code === id)) { dir = isClosed(TOPICS.find(t => t.code === id)) ? 'taken' : 'all'; $('#q').value = ''; POTF.forEach(([sid]) => { $('#' + sid).value = ''; }); }
       page = Math.floor(filtered().findIndex(t => t.code === id) / per) + 1;
       drawTopics(); el = document.getElementById(id);
     }
@@ -283,6 +300,7 @@
   $('#dirs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dir = b.dataset.dir; page = 1; drawTopics(); } });
   let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { page = 1; drawTopics(); }, 120); });
   $('#per').addEventListener('change', () => { per = +$('#per').value; store.set('per', per); page = 1; drawTopics(); });
+  POTF.forEach(([id]) => $('#' + id).addEventListener('change', () => { page = 1; drawTopics(); }));
   $('#tsort').addEventListener('change', () => { tsort = $('#tsort').value; store.set('tsort', tsort); page = 1; drawTopics(); });
   $('#pager').addEventListener('click', e => {
     const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return;
@@ -321,7 +339,7 @@
   // Buttons in the "no topic matches" message
   $('#list').addEventListener('click', e => {
     const b = e.target.closest('[data-tfix]'); if (!b) return;
-    if (b.dataset.tfix === 'clear') $('#q').value = ''; else dir = 'all';
+    if (b.dataset.tfix === 'clear') $('#q').value = ''; else if (b.dataset.tfix === 'pot') POTF.forEach(([id]) => { $('#' + id).value = ''; }); else dir = 'all';
     page = 1; drawTopics();
   });
 

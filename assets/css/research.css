@@ -38,7 +38,8 @@
 .topic summary::after{content:"";width:9px;height:9px;margin-top:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
 .topic[open] summary::after{transform:rotate(-135deg)}
 .topic summary:hover h3{color:var(--brand)}
-.tcode{font:600 .8rem 'IBM Plex Sans',sans-serif;color:var(--brand);background:var(--soft);border-radius:6px;padding:3px 0;text-align:center;margin-top:3px}
+.tside{display:flex;flex-direction:column;gap:5px;margin-top:3px;min-width:0}
+.tcode{font:600 .8rem 'IBM Plex Sans',sans-serif;color:var(--brand);background:var(--soft);border-radius:6px;padding:3px 0;text-align:center}
 /* Closed cards all have the same height: each part gets a fixed number of lines (full text when the card is opened) */
 .clamp{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 /* Every closed card is the same height: text is clamped and spare space sits above the tags, so tags line up */
@@ -54,15 +55,12 @@
 .topic[open] .tmeta{flex-wrap:wrap;height:auto;white-space:normal}
 .tdir{font-size:.78rem;font-weight:600;color:var(--muted)}
 .dtag{font-size:.76rem;padding:1px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
-/* Publication potential (Topics "Potential" column): badge on the card, box with venue buttons in the opened card */
-.ttl{display:flex;align-items:flex-start;gap:10px}.ttl h3{flex:1 1 0;min-width:0}
-.pots{flex:none;display:flex;gap:5px;margin-top:3px;cursor:help}
-.pot{font:600 .74rem/1.5 'IBM Plex Sans',sans-serif;padding:1px 7px;border-radius:6px;white-space:nowrap}
+/* Publication potential (Topics "Potential" column): rank badges under the topic code, venue buttons in the opened card */
+.pots{display:flex;flex-direction:column;gap:4px;cursor:help}
+.pot{font:600 .72rem/1.35 'IBM Plex Sans',sans-serif;padding:2px 3px;border-radius:6px;text-align:center;overflow-wrap:anywhere}
 .pot.pj{color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,transparent)}
 .pot.pc{color:#0f8a5f;background:color-mix(in srgb,#0f8a5f 13%,transparent)}
 :root[data-theme=dark] .pot.pc{color:#4fd1a1;background:color-mix(in srgb,#4fd1a1 14%,transparent)}
-.potbox p{margin:0 0 6px}
-.potbox .muted{font-size:.85rem}
 .potbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 .potbtns .btn{cursor:pointer;font-family:inherit;font-size:.85rem;padding:6px 12px}
 .topic.closed h3{color:var(--muted)}
@@ -110,6 +108,7 @@
 /* Pagination */
 .per{font-size:.9rem;color:var(--muted);display:flex;gap:6px;align-items:center;white-space:nowrap}
 .per select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+.per select.on{border-color:var(--brand);color:var(--brand)}
 .pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:24px}
 .pager:empty{display:none}
 .pager button{min-width:38px;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 .92rem 'IBM Plex Sans',sans-serif;cursor:pointer}
@@ -200,5 +199,5 @@
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .btn.outline-light{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
 .btn.outline-light:hover{background:rgba(255,255,255,.12);border-color:#fff;color:#fff}
-/* Phones: potential badges sit above the title so the title keeps the full width */
-@media (max-width:560px){.ttl{flex-direction:column;gap:4px}.ttl h3{flex:none}.pots{order:-1;margin-top:0}.thead{min-height:15.8rem}}
+/* Phones: topic toolbar selects two per row, each filling its half */
+@media (max-width:560px){.tools{gap:10px 12px}.tools .per{flex:1 1 calc(50% - 6px);min-width:0}.tools .per select{flex:1;min-width:0;width:100%}}
