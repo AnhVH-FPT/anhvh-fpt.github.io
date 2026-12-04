@@ -56,7 +56,7 @@ const CFG = {
       Dataset: { datasets: 1, wide: 1, hint: 'Phải có tên, link có thể bỏ trống. Trên web, tên dataset hiện thành link tới trang của dataset.' },
       'Research Description': { big: 1, wide: 1, template: DESC },
       'Research Expectation': { big: 1, wide: 1, template: EXPC },
-      Potential: { potential: 1, wide: 1, hint: 'Đánh dấu các hạng tạp chí và hạng hội nghị (CORE) mà đề tài có thể đăng được, chọn bao nhiêu ô cũng được. Đăng được ở hạng nào thì cũng đăng được ở các hạng thấp hơn, nên khi tick một hạng tạp chí, các hạng thấp hơn sẽ được tick theo. Nên đánh giá khắt khe: nhóm sinh viên, máy tính cá nhân, đạt mức tối thiểu thì thường chỉ tới Q3–Q4 và CORE C hoặc hội nghị không xếp hạng. Trên web hiện thành nhãn nhỏ dưới mã đề tài và dùng cho bộ lọc Journal, Conference.' },
+      Potential: { potential: 1, wide: 1, hint: 'Đánh dấu các hạng tạp chí và hạng hội nghị (CORE) mà đề tài có thể đăng được, chọn bao nhiêu ô cũng được. Đăng được ở hạng nào thì cũng đăng được ở các hạng thấp hơn, nên khi tick một hạng tạp chí hoặc hội nghị, các hạng thấp hơn cùng nhóm sẽ được tick theo. Nên đánh giá khắt khe: nhóm sinh viên, máy tính cá nhân, đạt mức tối thiểu thì thường chỉ tới Q3–Q4 và CORE C hoặc hội nghị không xếp hạng. Trên web hiện thành nhãn nhỏ dưới mã đề tài và dùng cho bộ lọc Journal, Conference.' },
     },
     site: r => 'research.html#' + r._code,
   },
@@ -509,7 +509,7 @@ const GUIDE_HTML = `
   <li><b>Research Description</b> phải có đủ 6 mục, mỗi mục bắt đầu ở đầu dòng bằng đúng tên mục và dấu hai chấm: Context, Problem formulation, Gap, Proposed approach, Implementation steps, Key knowledge to learn. <b>Research Expectation</b> cũng vậy: Deliverables, Expected results, Baselines, Metrics, Experimental protocol, Minimum success criteria. Dấu ✓/✗ bên dưới ô cho biết mục nào còn thiếu; nút “Thêm các mục còn thiếu” sẽ điền sẵn tên mục.</li>
   <li><b>Context</b> là đoạn tóm tắt hiện trên thẻ đề tài, cần ít nhất 3 câu: bối cảnh, khó khăn hiện tại và việc sinh viên sẽ làm. Góc phải của ô có hiện số từ và số câu.</li>
   <li>Để đánh số các bước hoặc kết quả: xuống dòng sau dấu hai chấm, mỗi ý một dòng, bắt đầu bằng (1), (2), (3)…</li>
-  <li><b>Potential</b> là khả năng công bố của đề tài: tick các hạng tạp chí (Q1–Q4) và hạng hội nghị CORE (A* đến Not ranked) phù hợp, chọn nhiều ô cũng được, có thể chọn cả tạp chí lẫn hội nghị. Đây là mục tiêu thực tế nếu sinh viên đạt “Minimum success criteria”, nên chấm khắt khe để sinh viên không kỳ vọng quá cao. Phần tạp chí luôn ghi đủ từ hạng cao nhất tới Q4 (ví dụ Q2, Q3, Q4); tick một hạng thì các hạng thấp hơn tự được tick. Trên web, hạng hiện thành nhãn nhỏ ngay dưới mã đề tài (ví dụ “Q3–Q4”, “CORE C/NR”), sinh viên lọc được đề tài theo hạng tạp chí, hạng hội nghị; khi mở thẻ có nút xem ngay các tạp chí, hội nghị cùng hướng và cùng hạng.</li>
+  <li><b>Potential</b> là khả năng công bố của đề tài: tick các hạng tạp chí (Q1–Q4) và hạng hội nghị CORE (A* đến Not ranked) phù hợp, chọn nhiều ô cũng được, có thể chọn cả tạp chí lẫn hội nghị. Đây là mục tiêu thực tế nếu sinh viên đạt “Minimum success criteria”, nên chấm khắt khe để sinh viên không kỳ vọng quá cao. Cả hai phần đều ghi đủ từ hạng cao nhất trở xuống: tạp chí tới Q4 (ví dụ Q2, Q3, Q4), hội nghị tới Not ranked (ví dụ B, C, Not ranked); tick một hạng thì các hạng thấp hơn tự được tick. Trên web, hạng hiện thành nhãn nhỏ ngay dưới mã đề tài (ví dụ “Q3–Q4”, “CORE C/NR”), sinh viên lọc được đề tài theo hạng tạp chí, hạng hội nghị; khi mở thẻ có nút xem ngay các tạp chí, hội nghị cùng hướng và cùng hạng.</li>
 </ul></details>
 
 <details><summary>10. Conferences (hội nghị)</summary>
@@ -1073,10 +1073,11 @@ function wireForm(sheet) {
     changed();
   });
   body.querySelectorAll('[data-pot]').forEach(box => box.onchange = e => {
-    // A topic publishable in a Q2 journal can also go to Q3 and Q4: ticking a quartile ticks every lower one
+    // A topic publishable in a Q2 journal can also go to Q3 and Q4 (a CORE B conference: also C and unranked):
+    // ticking a rank ticks every lower one in its group
     const t = e.target;
-    if (t.dataset.g === 'j' && t.checked) {
-      const js = [...box.querySelectorAll('input[data-g="j"]')], i = js.indexOf(t);
+    if (t.dataset.g && t.checked) {
+      const js = [...box.querySelectorAll(`input[data-g="${t.dataset.g}"]`)], i = js.indexOf(t);
       js.slice(i + 1).forEach(x => { x.checked = true; });
     }
     const pick = g => [...box.querySelectorAll(`input[data-g="${g}"]:checked`)].map(x => x.value);
